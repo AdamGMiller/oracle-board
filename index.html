@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Oracle Board - Game Master Control</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Creepster", "Georgia", serif;
+        background: linear-gradient(
+          180deg,
+          #0a0a0a 0%,
+          #1a0a1a 50%,
+          #0a0a1a 100%
+        );
+        color: #e0e0e0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 800px;
+        width: 100%;
+        background: rgba(20, 0, 30, 0.9);
+        border: 2px solid #d4af37;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 0 30px rgba(212, 175, 55, 0.3);
+      }
+
+      h1 {
+        text-align: center;
+        font-size: 2.5em;
+        color: #d4af37;
+        text-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
+        margin-bottom: 30px;
+        letter-spacing: 2px;
+      }
+
+      .input-section {
+        margin-bottom: 25px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 10px;
+        font-size: 1.2em;
+        color: #d4af37;
+        text-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+      }
+
+      .checkbox-group {
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .checkbox-group input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        cursor: pointer;
+      }
+
+      .checkbox-group label {
+        margin-bottom: 0;
+        cursor: pointer;
+        font-size: 1.1em;
+      }
+
+      input[type="text"] {
+        width: 100%;
+        padding: 15px;
+        font-size: 1.2em;
+        background: rgba(0, 0, 0, 0.7);
+        border: 2px solid #8a2be2;
+        border-radius: 8px;
+        color: #e0e0e0;
+        font-family: "Georgia", serif;
+        transition: all 0.3s;
+      }
+
+      input[type="text"]:focus {
+        outline: none;
+        border-color: #d4af37;
+        box-shadow: 0 0 20px rgba(212, 175, 55, 0.4);
+      }
+
+      .button-group {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+      }
+
+      button {
+        padding: 15px 30px;
+        font-size: 1.2em;
+        font-weight: bold;
+        background: linear-gradient(135deg, #4b0082 0%, #8a2be2 100%);
+        color: #d4af37;
+        border: 2px solid #d4af37;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+        box-shadow: 0 5px 15px rgba(138, 43, 226, 0.4);
+      }
+
+      button:hover {
+        background: linear-gradient(135deg, #6a0dad 0%, #9932cc 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 7px 20px rgba(212, 175, 55, 0.6);
+      }
+
+      button:active {
+        transform: translateY(0);
+      }
+
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      #openPlayerBtn {
+        width: 100%;
+        background: linear-gradient(135deg, #1a5c1a 0%, #2d8a2d 100%);
+        margin-bottom: 20px;
+        font-size: 1.3em;
+      }
+
+      #openPlayerBtn:hover {
+        background: linear-gradient(135deg, #2d8a2d 0%, #3fa03f 100%);
+      }
+
+      .status {
+        text-align: center;
+        padding: 15px;
+        margin-top: 20px;
+        border-radius: 8px;
+        background: rgba(0, 0, 0, 0.5);
+        border: 1px solid #666;
+      }
+
+      .status-text {
+        color: #0f0;
+        font-size: 1.1em;
+      }
+
+      .instructions {
+        margin-top: 20px;
+        padding: 15px;
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 8px;
+        border: 1px solid #444;
+        font-size: 0.9em;
+        color: #999;
+      }
+
+      .instructions h3 {
+        color: #d4af37;
+        margin-bottom: 10px;
+      }
+
+      .instructions ul {
+        margin-left: 20px;
+      }
+
+      .instructions li {
+        margin: 5px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>🕯️ Oracle Board Control 🕯️</h1>
+
+      <button id="openPlayerBtn">Open Player Display</button>
+
+      <div class="input-section">
+        <label for="messageInput">Message to send to spirits...</label>
+        <input
+          type="text"
+          id="messageInput"
+          placeholder="Type your message here..."
+          maxlength="100"
+        />
+      </div>
+
+      <div class="checkbox-group">
+        <input type="checkbox" id="showMessageCheckbox" checked />
+        <label for="showMessageCheckbox"
+          >Display message text on player screen</label
+        >
+      </div>
+
+      <div class="button-group">
+        <button id="animateBtn">Send Message</button>
+        <button id="yesBtn">YES</button>
+        <button id="noBtn">NO</button>
+        <button id="goodbyeBtn">GOOD BYE</button>
+        <button id="resetBtn">Reset</button>
+      </div>
+
+      <div class="status">
+        <div class="status-text" id="statusMessage">
+          Click "Open Player Display" to begin
+        </div>
+      </div>
+
+      <div class="instructions">
+        <h3>Instructions:</h3>
+        <ul>
+          <li>
+            Click "Open Player Display" to open the Oracle board in a new tab
+          </li>
+          <li>
+            Type a message and click "Send Message" to animate it on the player
+            display
+          </li>
+          <li>Use YES, NO, and GOOD BYE buttons for quick responses</li>
+          <li>
+            The player display shows the full Oracle board with animated
+            planchette
+          </li>
+          <li>Both windows must remain open for communication to work</li>
+        </ul>
+      </div>
+    </div>
+
+    <script>
+      const messageInput = document.getElementById("messageInput");
+      const animateBtn = document.getElementById("animateBtn");
+      const yesBtn = document.getElementById("yesBtn");
+      const noBtn = document.getElementById("noBtn");
+      const goodbyeBtn = document.getElementById("goodbyeBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const statusMessage = document.getElementById("statusMessage");
+      const openPlayerBtn = document.getElementById("openPlayerBtn");
+      const showMessageCheckbox = document.getElementById(
+        "showMessageCheckbox"
+      );
+
+      let playerWindow = null;
+
+      // Send command to player display
+      function sendCommand(command) {
+        localStorage.setItem("oracleCommand", JSON.stringify(command));
+        localStorage.removeItem("oracleCommand"); // Trigger storage event
+        localStorage.setItem("oracleCommand", JSON.stringify(command));
+      }
+
+      // Open player display
+      openPlayerBtn.addEventListener("click", () => {
+        playerWindow = window.open("player.html", "_blank");
+        if (playerWindow) {
+          statusMessage.textContent =
+            "Player display opened! Ready to send commands.";
+          statusMessage.style.color = "#0f0";
+        } else {
+          statusMessage.textContent =
+            "Failed to open player display. Check popup blocker.";
+          statusMessage.style.color = "#f00";
+        }
+      });
+
+      // Button handlers
+      animateBtn.addEventListener("click", () => {
+        const message = messageInput.value.trim();
+        if (message) {
+          sendCommand({
+            action: "animate",
+            text: message,
+            showMessage: showMessageCheckbox.checked,
+          });
+          statusMessage.textContent = `Sending message: "${message}"`;
+          statusMessage.style.color = "#d4af37";
+        } else {
+          statusMessage.textContent = "Please enter a message first!";
+          statusMessage.style.color = "#f00";
+        }
+      });
+
+      yesBtn.addEventListener("click", () => {
+        sendCommand({ action: "yes" });
+        statusMessage.textContent = "Sending: YES";
+        statusMessage.style.color = "#d4af37";
+      });
+
+      noBtn.addEventListener("click", () => {
+        sendCommand({ action: "no" });
+        statusMessage.textContent = "Sending: NO";
+        statusMessage.style.color = "#d4af37";
+      });
+
+      goodbyeBtn.addEventListener("click", () => {
+        sendCommand({ action: "goodbye" });
+        statusMessage.textContent = "Sending: GOOD BYE";
+        statusMessage.style.color = "#d4af37";
+      });
+
+      resetBtn.addEventListener("click", () => {
+        sendCommand({ action: "reset" });
+        messageInput.value = "";
+        statusMessage.textContent = "Reset command sent";
+        statusMessage.style.color = "#0f0";
+      });
+
+      // Allow Enter key to send message
+      messageInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") {
+          animateBtn.click();
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Oracle Board - Player Display</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Creepster", "Georgia", serif;
+        background: linear-gradient(
+          180deg,
+          #0a0a0a 0%,
+          #1a0a1a 50%,
+          #0a0a1a 100%
+        );
+        color: #e0e0e0;
+        min-height: 100vh;
+        overflow: hidden;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* Spooky background effects */
+      body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(
+          circle at 50% 50%,
+          transparent 0%,
+          rgba(0, 0, 0, 0.8) 100%
+        );
+        pointer-events: none;
+        z-index: 1;
+      }
+
+      .board-container {
+        position: relative;
+        max-width: 95vw;
+        max-height: 95vh;
+        z-index: 2;
+      }
+
+      #board {
+        max-width: 100%;
+        max-height: 95vh;
+        height: auto;
+        display: block;
+        margin: 0 auto;
+        border-radius: 10px;
+        box-shadow: 0 0 50px rgba(138, 43, 226, 0.5),
+          0 0 100px rgba(75, 0, 130, 0.3);
+      }
+
+      #planchette {
+        position: absolute;
+        width: 150px;
+        height: auto;
+        pointer-events: none;
+        filter: drop-shadow(0 0 20px rgba(212, 175, 55, 0.7));
+        transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        z-index: 10;
+        display: none;
+      }
+
+      .status-message {
+        position: fixed;
+        bottom: 80px;
+        left: 0;
+        right: 0;
+        width: 100%;
+        font-size: 2.5em;
+        color: rgba(255, 255, 255, 0.9);
+        text-shadow: 0 0 10px rgba(0, 0, 0, 0.8), 0 0 20px rgba(0, 0, 0, 0.6),
+          0 0 30px rgba(255, 255, 255, 0.3);
+        z-index: 100;
+        animation: candleFlicker 2s infinite;
+        text-align: center;
+        font-weight: bold;
+        padding: 0 20px;
+      }
+
+      .message-text {
+        display: inline-block;
+      }
+
+      .message-char {
+        display: inline-block;
+        animation: floatWave 2s ease-in-out infinite,
+          charFadeIn 0.3s ease-in-out;
+      }
+
+      .message-container {
+        animation: slideUp 1.5s ease-in-out;
+      }
+
+      @keyframes slideUp {
+        0% {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes charFadeIn {
+        0% {
+          opacity: 0;
+        }
+        100% {
+          opacity: 1;
+        }
+      }
+
+      @keyframes floatWave {
+        0%,
+        100% {
+          transform: translateY(0px) rotate(0deg);
+        }
+        25% {
+          transform: translateY(-3px) rotate(1deg);
+        }
+        50% {
+          transform: translateY(0px) rotate(0deg);
+        }
+        75% {
+          transform: translateY(3px) rotate(-1deg);
+        }
+      }
+
+      @keyframes candleFlicker {
+        0%,
+        100% {
+          opacity: 0.9;
+        }
+        25% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.85;
+        }
+        75% {
+          opacity: 0.95;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="board-container">
+      <img id="board" src="oracle-board.png" alt="Oracle Board" />
+      <img id="planchette" src="planchette.png" alt="Planchette" />
+    </div>
+    <div class="status-message" id="statusMessage"></div>
+
+    <script>
+      // Board locations
+      const locations = [
+        { label: "YES", x: 1096, y: 435 },
+        { label: "NO", x: 1973, y: 417 },
+        { label: "A", x: 485, y: 1160 },
+        { label: "B", x: 668, y: 1007 },
+        { label: "C", x: 832, y: 896 },
+        { label: "D", x: 1002, y: 814 },
+        { label: "E", x: 1237, y: 738 },
+        { label: "F", x: 1403, y: 697 },
+        { label: "G", x: 1620, y: 679 },
+        { label: "H", x: 1809, y: 723 },
+        { label: "I", x: 1939, y: 745 },
+        { label: "J", x: 2119, y: 843 },
+        { label: "K", x: 2246, y: 861 },
+        { label: "L", x: 2406, y: 950 },
+        { label: "M", x: 2613, y: 1085 },
+        { label: "N", x: 754, y: 1354 },
+        { label: "O", x: 857, y: 1278 },
+        { label: "P", x: 955, y: 1176 },
+        { label: "Q", x: 1091, y: 1128 },
+        { label: "R", x: 1251, y: 1067 },
+        { label: "S", x: 1415, y: 1023 },
+        { label: "T", x: 1554, y: 1019 },
+        { label: "U", x: 1693, y: 1019 },
+        { label: "V", x: 1884, y: 1044 },
+        { label: "W", x: 2039, y: 1114 },
+        { label: "X", x: 2212, y: 1208 },
+        { label: "Y", x: 2331, y: 1303 },
+        { label: "Z", x: 2406, y: 1401 },
+        { label: "1", x: 818, y: 1570 },
+        { label: "2", x: 971, y: 1588 },
+        { label: "3", x: 1137, y: 1595 },
+        { label: "4", x: 1283, y: 1577 },
+        { label: "5", x: 1469, y: 1597 },
+        { label: "6", x: 1615, y: 1579 },
+        { label: "7", x: 1747, y: 1552 },
+        { label: "8", x: 1921, y: 1561 },
+        { label: "9", x: 2071, y: 1577 },
+        { label: "0", x: 2242, y: 1579 },
+        { label: "GOOD BYE", x: 1554, y: 2064 },
+      ];
+
+      const board = document.getElementById("board");
+      const planchette = document.getElementById("planchette");
+      const statusMessage = document.getElementById("statusMessage");
+
+      let currentX = 0;
+      let currentY = 0;
+      let boardScale = 1.0;
+      let isAnimating = false;
+
+      // Audio context for sound effects
+      let audioContext = null;
+      let slideSounds = [];
+
+      // Initialize audio
+      async function initAudio() {
+        if (!audioContext) {
+          audioContext = new (window.AudioContext ||
+            window.webkitAudioContext)();
+
+          // Load all slide sounds
+          try {
+            for (let i = 1; i <= 4; i++) {
+              const response = await fetch(`slide${i}.mp3`);
+              const arrayBuffer = await response.arrayBuffer();
+              const audioBuffer = await audioContext.decodeAudioData(
+                arrayBuffer
+              );
+              slideSounds.push(audioBuffer);
+            }
+          } catch (error) {
+            console.error("Error loading slide sounds:", error);
+          }
+        }
+      }
+
+      // Play slide sound with pitch adjustment based on distance
+      function playSlideSound(distance) {
+        if (!audioContext || slideSounds.length === 0) return;
+
+        // Resume audio context if suspended (required by some browsers)
+        if (audioContext.state === "suspended") {
+          audioContext.resume();
+        }
+
+        // Randomly select one of the slide sounds
+        const randomIndex = Math.floor(Math.random() * slideSounds.length);
+        const selectedSound = slideSounds[randomIndex];
+
+        const source = audioContext.createBufferSource();
+        source.buffer = selectedSound;
+
+        // Calculate pitch based on distance
+        // Short distances (0-500): pitch 0.8-1.0 (lower)
+        // Medium distances (500-1500): pitch 1.0 (normal)
+        // Long distances (1500+): pitch 1.0-1.3 (higher)
+        let playbackRate = 1.0;
+        if (distance < 500) {
+          playbackRate = 0.8 + (distance / 500) * 0.2; // 0.8 to 1.0
+        } else if (distance > 1500) {
+          const excess = Math.min(distance - 1500, 1500);
+          playbackRate = 1.0 + (excess / 1500) * 0.3; // 1.0 to 1.3
+        }
+
+        source.playbackRate.value = playbackRate;
+
+        // Connect to output
+        source.connect(audioContext.destination);
+        source.start(0);
+      }
+
+      // Calculate distance between two points
+      function calculateDistance(x1, y1, x2, y2) {
+        return Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
+      }
+
+      // Calculate scale based on actual board image size
+      board.addEventListener("load", () => {
+        updateScale();
+      });
+
+      window.addEventListener("resize", updateScale);
+
+      function updateScale() {
+        const naturalWidth = board.naturalWidth;
+        const displayWidth = board.offsetWidth;
+        boardScale = displayWidth / naturalWidth;
+      }
+
+      // Convert board coordinates to screen coordinates
+      function boardToScreen(x, y) {
+        const scaledX = x * boardScale;
+        const scaledY = y * boardScale;
+
+        // Center the planchette (subtract half its size)
+        const planchetteWidth = planchette.offsetWidth;
+        const planchetteHeight = planchette.offsetHeight;
+
+        return {
+          left: scaledX - planchetteWidth / 2,
+          top: scaledY - planchetteHeight / 2,
+        };
+      }
+
+      // Move planchette to position with rotation
+      function movePlanchette(x, y, duration = 800, playSound = true) {
+        // Calculate distance from previous position
+        const distance = calculateDistance(currentX, currentY, x, y);
+
+        // Play sound with pitch based on distance (skip if starting from 0,0 or if playSound is false)
+        if (playSound && (currentX !== 0 || currentY !== 0) && distance > 0) {
+          initAudio().then(() => playSlideSound(distance));
+        }
+
+        currentX = x;
+        currentY = y;
+
+        const pos = boardToScreen(x, y);
+
+        // Calculate rotation based on distance from center
+        const centerX = board.naturalWidth / 2;
+        const distanceFromCenter = x - centerX;
+        const maxDistance = board.naturalWidth / 2;
+
+        // Map distance to rotation (-20 to +20 degrees)
+        const rotation = (distanceFromCenter / maxDistance) * 20;
+
+        planchette.style.display = "block";
+        planchette.style.left = pos.left + "px";
+        planchette.style.top = pos.top + "px";
+        planchette.style.transform = `rotate(${rotation}deg)`;
+        planchette.style.transition = `all ${duration}ms cubic-bezier(0.4, 0, 0.2, 1)`;
+      }
+
+      // Create wavy text effect - each new letter gets a fade-in animation
+      function createWavyText(text, newLetterIndex = -1) {
+        const chars = text.split("");
+        const wavyHTML = chars
+          .map((char, index) => {
+            const delay = index * 0.05;
+            const isNewLetter = index === newLetterIndex;
+            const fadeClass = isNewLetter
+              ? 'style="animation: floatWave 2s ease-in-out infinite, charFadeIn 0.5s ease-in-out"'
+              : "";
+            return `<span class="message-char" ${fadeClass} style="animation-delay: ${delay}s">${
+              char === " " ? "&nbsp;" : char
+            }</span>`;
+          })
+          .join("");
+
+        return `<span class="message-text">${wavyHTML}</span>`;
+      }
+
+      // Animate message
+      async function animateMessage(text, showMessage = false) {
+        if (isAnimating) return;
+        isAnimating = true;
+
+        text = text.toUpperCase().replace(/[^A-Z0-9 ]/g, "");
+        let displayedText = "";
+        let previousChar = null;
+
+        // Show planchette at center before starting if not already visible
+        if (planchette.style.display !== "block") {
+          const centerX = board.naturalWidth / 2;
+          const centerY = board.naturalHeight / 2;
+          movePlanchette(centerX, centerY, 0, false);
+          await sleep(300);
+        }
+
+        for (let char of text) {
+          if (char === " ") {
+            if (showMessage) {
+              displayedText += " ";
+              statusMessage.innerHTML = createWavyText(displayedText);
+            }
+            await sleep(500);
+            previousChar = null; // Reset previous char on space
+            continue;
+          }
+
+          const location = locations.find((loc) => loc.label === char);
+          if (location) {
+            const shouldPlaySound = char !== previousChar;
+            movePlanchette(location.x, location.y, 800, shouldPlaySound);
+            await sleep(800); // Wait for planchette to arrive
+
+            // Add the letter to the display
+            if (showMessage) {
+              displayedText += char;
+              statusMessage.innerHTML = createWavyText(
+                displayedText,
+                displayedText.length - 1
+              );
+            }
+
+            previousChar = char;
+            await sleep(400); // Brief pause before next letter
+          }
+        }
+
+        isAnimating = false;
+      }
+
+      // Move to specific position
+      function moveToPosition(label) {
+        const location = locations.find((loc) => loc.label === label);
+        if (location) {
+          movePlanchette(location.x, location.y);
+        }
+      }
+
+      function sleep(ms) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+      }
+
+      // Listen for commands from the game master
+      window.addEventListener("storage", (e) => {
+        if (e.key === "oracleCommand" && e.newValue) {
+          const command = JSON.parse(e.newValue);
+          console.log("Received command:", command);
+
+          switch (command.action) {
+            case "animate":
+              animateMessage(command.text, command.showMessage);
+              break;
+            case "yes":
+              moveToPosition("YES");
+              statusMessage.textContent = "YES";
+              break;
+            case "no":
+              moveToPosition("NO");
+              statusMessage.textContent = "NO";
+              break;
+            case "goodbye":
+              moveToPosition("GOOD BYE");
+              statusMessage.textContent = "GOOD BYE";
+              break;
+            case "reset":
+              planchette.style.display = "none";
+              statusMessage.textContent = "";
+              break;
+          }
+        }
+      });
+
+      // Initialize
+      updateScale();
+      statusMessage.textContent = "";
+
+      // Initialize audio on first user interaction
+      document.addEventListener(
+        "click",
+        () => {
+          initAudio();
+        },
+        { once: true }
+      );
+    </script>
+  </body>
+</html>
